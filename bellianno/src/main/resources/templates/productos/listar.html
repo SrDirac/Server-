@@ -8,7 +8,18 @@
 <body>
 <header th:replace="~{fragmentos/layout :: cabecera}"></header>
 <main>
+    <!--/*
+        Listado principal de la tienda. El controlador me manda en el model:
+        productos: un Page<ProductoListadoDto> con los productos de la página actual
+        categorias: la lista de categorías para el select del filtro
+        texto y categoriaId: los filtros que ha buscado el usuario, para volver a dejarlos puestos
+        Como trabajo con DTOs ya cargados en el servicio, la vista no toca relaciones LAZY
+    */-->
     <h1>Productos</h1>
+    <!--/*
+        Formulario GET de búsqueda, los filtros y el orden van en la URL. Con th:value y th:selected
+        dejo marcado lo que eligió el usuario. El orden lo leo de param.sort porque viene en la URL
+    */-->
     <form class="filtros" method="get" th:action="@{/productos}">
         <input type="text" name="texto" th:value="${texto}" placeholder="Buscar producto..." aria-label="Buscar producto">
         <select name="categoriaId" aria-label="Categoría">
@@ -27,6 +38,12 @@
         <button type="submit">Buscar</button>
     </form>
 
+    <!--/*
+        Recorro productos.content con th:each y pinto una tarjeta por producto. Todo lo muestro con
+        th:text, que escapa el HTML (un <script> sale como texto). El precio lo formateo con dos
+        decimales y si no hay talla pongo "-" con el operador ?:
+        Los botones de estado y el de borrar son formularios POST, nunca enlaces GET
+    */-->
     <section class="tarjetas">
         <h2 class="no-hay-resultados" th:if="${productos.isEmpty()}" th:text="'No hay resultados'"></h2>
         <article class="tarjeta" th:each="p : ${productos.content}">
@@ -54,6 +71,10 @@
         </article>
     </section>
 
+    <!--/*
+        Paginación: uso los datos del Page (number, first, last, totalPages) y en cada enlace vuelvo
+        a pasar texto, categoriaId y sort para no perder la búsqueda al cambiar de página
+    */-->
     <nav class="paginacion" th:if="${productos.totalPages > 1}">
         <a class="boton" th:if="${!productos.first}"
            th:href="@{/productos(page=${productos.number - 1}, texto=${texto}, categoriaId=${categoriaId}, sort=${param.sort})}">Anterior</a>

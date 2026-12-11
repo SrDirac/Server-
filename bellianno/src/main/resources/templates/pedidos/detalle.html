@@ -8,6 +8,13 @@
 <header th:replace="~{fragmentos/layout :: cabecera}"></header>
 <main>
     <h1 th:text="'Pedido nº ' + ${pedido.id}"></h1>
+    <!--/*
+        Detalle de un pedido. El controlador me manda pedido, un PedidoDetalleDto con los datos del
+        pedido, de su cliente y la lista de sus productos (relación N:M), todo cargado en el servicio
+        con JOIN FETCH, y estados para el select
+        El select de estado es un formulario POST que cambia el estado y vuelve a esta misma página
+        Los productos los pinto en tarjetas igual que en el listado de productos
+    */-->
 
     <section class="ficha-pedido">
         <div>

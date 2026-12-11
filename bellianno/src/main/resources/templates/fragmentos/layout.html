@@ -1,5 +1,10 @@
 <!DOCTYPE html>
 <html lang="es" xmlns:th="http://www.thymeleaf.org">
+<!--/*
+    Esta página no se muestra sola, guarda los fragmentos comunes que reutilizo en todas las vistas
+    con th:replace: el head con el CSS, la cabecera con el menú y el pie. Así si cambio el menú
+    solo lo cambio aquí. Los enlaces los hago con @{...} para que Thymeleaf monte bien la ruta
+*/-->
 <head th:fragment="head">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">

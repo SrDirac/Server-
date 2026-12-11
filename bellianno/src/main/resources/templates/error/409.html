@@ -7,6 +7,11 @@
 <body>
 <header th:replace="~{fragmentos/layout :: cabecera}"></header>
 <main class="pagina-error">
+    <!--/*
+        Vista del error 409, la devuelve el @ControllerAdvice cuando la base de datos lanza
+        DataIntegrityViolationException, por ejemplo al borrar una categoría con productos.
+        mensaje es un texto fijo que pongo en el manejador para no enseñar el error SQL al usuario
+    */-->
     <h1>Operación no permitida</h1>
     <p th:text="${mensaje}"></p>
     <a class="boton" th:href="@{/productos}">Volver a productos</a>

@@ -9,6 +9,9 @@ import java.math.BigDecimal;
 import java.util.HashSet;
 import java.util.Set;
 
+//    Producto es la entidad principal de la aplicación, representa una prenda de la tienda con su talla,
+//    color, precio, stock y el estado en el que está. Cada producto pertenece a una categoría y puede
+//    aparecer en varios pedidos
 @Entity
 @Getter
 @Setter
@@ -23,6 +26,7 @@ public class Producto {
     @Column(name="nombre", length = 100, nullable = false)
     private String nombre;
 
+    // La talla es opcional, hay prendas como el cortavientos o el jogger que no la llevan
     @Column(name = "talla", length = 10)
     private String talla;
 
@@ -35,6 +39,8 @@ public class Producto {
     @Column(name="stock", nullable = false)
     private Integer stock;
 
+    // Lo guardo como texto (DISPONIBLE, AGOTADO...) y no como número, así si cambio el orden del enum
+    // los datos que ya están guardados no cambian de significado
     @Enumerated(EnumType.STRING)
     @Column(name ="estado", length = 20, nullable = false)
     private EstadoProducto estado;

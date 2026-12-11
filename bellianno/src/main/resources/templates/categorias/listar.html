@@ -8,6 +8,12 @@
 <body>
 <header th:replace="~{fragmentos/layout :: cabecera}"></header>
 <main>
+    <!--/*
+        Página de la entidad padre, arriba el formulario para crear una categoría y abajo la tabla.
+        El controlador me manda categoriaForm, el DTO del formulario, y categorias, una lista de
+        CategoriaListadoDto que ya trae cuántos productos tiene cada una (una sola consulta)
+        Si hay errores (nombre vacío o repetido) th:errors los muestra debajo del campo
+    */-->
     <h1>Categorías</h1>
     <form class="formulario" method="post" th:action="@{/categorias}" th:object="${categoriaForm}">
         <div class="campo">
@@ -31,6 +37,10 @@
            </tr>
         </thead>
         <tbody>
+        <!--/*
+            El botón de borrar solo sale si la categoría no tiene productos. Si aun así se intenta
+            borrar una con productos, el @ControllerAdvice devuelve la página 409
+        */-->
         <tr th:each="c : ${categorias}">
             <td th:text="${c.nombre}"></td>
             <td th:text="${c.descripcion}"></td>

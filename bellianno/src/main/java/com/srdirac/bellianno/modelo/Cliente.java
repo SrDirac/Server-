@@ -7,6 +7,8 @@ import lombok.Setter;
 
 import java.util.List;
 
+//    Cliente representa a una persona que compra en la tienda, guardo su nombre, su email, que no se puede
+//    repetir, y su teléfono, que es opcional. Un cliente puede tener varios pedidos
 @Entity
 @Getter
 @Setter
@@ -26,6 +28,7 @@ public class Cliente {
     @Column(name="telefono", length = 20)
     private String telefono;
 
+    // Lado inverso de la relación 1:N con Pedido, la clave foránea cliente_id está en la tabla pedido
     @OneToMany(mappedBy = "cliente")
     private List<Pedido> pedidos;
 }

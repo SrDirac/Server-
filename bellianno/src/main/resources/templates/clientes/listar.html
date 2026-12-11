@@ -8,6 +8,12 @@
 <header th:replace="~{fragmentos/layout :: cabecera}"></header>
 <main>
     <h1>Clientes</h1>
+    <!--/*
+        Listado de clientes, solo de consulta. El controlador me manda clientes, una lista de
+        ClienteListadoDto con el número de pedidos y el total gastado de cada uno
+        Si no tiene teléfono o no ha gastado nada pongo "-" o 0 con el operador ?:
+        El botón Ver pedidos solo sale si tiene pedidos y lleva a /pedidos filtrando por su email
+    */-->
     <table class="tabla" th:unless="${clientes.isEmpty()}">
         <thead>
         <tr>

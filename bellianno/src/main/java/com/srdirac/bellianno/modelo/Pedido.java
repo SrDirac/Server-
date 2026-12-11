@@ -10,6 +10,8 @@ import java.time.LocalDateTime;
 import java.util.HashSet;
 import java.util.Set;
 
+//    Pedido representa una compra de un cliente, guardo la fecha, el estado en el que está y el total.
+//    Un pedido es de un solo cliente y puede llevar varios productos
 @Entity
 @Getter
 @Setter
@@ -37,6 +39,8 @@ public class Pedido {
     @JoinColumn(name="cliente_id",nullable = false)
     private Cliente cliente;
 
+    // Relación N:M con Producto, Pedido es el lado propietario y la tabla intermedia pedido_producto
+    // guarda los pares pedido_id y producto_id. Uso Set por lo mismo que en Producto
     @ManyToMany
     @JoinTable(
             name = "pedido_producto",

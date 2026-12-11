@@ -8,6 +8,14 @@
 <body>
 <header th:replace="~{fragmentos/layout :: cabecera}"></header>
 <main>
+    <!--/*
+        El mismo formulario me sirve para crear y para editar. El controlador me manda:
+        productoForm: el DTO de entrada, vacío al crear o relleno con los datos del producto al editar
+        productoId: solo viene al editar, si es null el título y el action son los de crear
+        categorias y estados: para rellenar los dos select
+        Con th:object y th:field cada input se enlaza con un campo del DTO, así si la validación falla
+        vuelvo aquí con lo que había escrito el usuario y th:errors muestra el mensaje de cada campo
+    */-->
     <h1 th:text="${productoId == null} ? 'Nuevo producto' : 'Editar producto'"></h1>
     <form class="formulario" method="post"
           th:object="${productoForm}"

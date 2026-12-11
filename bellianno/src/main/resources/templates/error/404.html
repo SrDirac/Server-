@@ -8,6 +8,11 @@
 <body>
 <header th:replace="~{fragmentos/layout :: cabecera}"></header>
 <main class="pagina-error">
+    <!--/*
+        Vista del error 404, la devuelve el @ControllerAdvice cuando salta RecursoNoEncontradoException.
+        mensaje es el texto que se pasó al crear la excepción en el servicio, por ejemplo
+        "No existe el producto con el id 9999"
+    */-->
     <h1>No encontrado</h1>
     <p th:text="${mensaje}"></p>
     <a class="boton" th:href="@{/productos}">Volver a productos</a>

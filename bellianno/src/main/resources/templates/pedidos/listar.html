@@ -7,6 +7,14 @@
 <body>
 <header th:replace="~{fragmentos/layout :: cabecera}"></header>
 <main>
+    <!--/*
+        Listado de pedidos. El controlador me manda:
+        pedidos: un Page<PedidoListadoDto> con el nombre y email del cliente y el número de productos
+        estados: los valores de EstadoPedido para el select
+        estado y email: los filtros elegidos, para dejarlos puestos y pasarlos en la paginación
+        La fecha la formateo con #temporals y el total con dos decimales
+        Al pulsar el nombre del cliente filtro por su email
+    */-->
     <h1>Pedidos</h1>
     <form class="filtros" method="get" th:action="@{/pedidos}">
         <select name="estado" aria-label="Estado">
