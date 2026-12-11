@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos/layout :: head}">
+    <meta charset="UTF-8">
+    <title>pedido</title>
+</head>
+<body>
+<header th:replace="~{fragmentos/layout :: cabecera}"></header>
+<main>
+    <h1 th:text="'Pedido nº ' + ${pedido.id}"></h1>
+
+    <section class="ficha-pedido">
+        <div>
+            <p class="ficha-etiqueta">Cliente</p>
+            <p th:text="${pedido.clienteNombre}"></p>
+            <p class="ficha-secundario" th:text="${pedido.clienteEmail}"></p>
+        </div>
+        <div>
+            <p class="ficha-etiqueta">Fecha</p>
+            <p th:text="${#temporals.format(pedido.fecha, 'dd/MM/yyyy HH:mm')}"></p>
+        </div>
+        <div>
+            <p class="ficha-etiqueta">Total</p>
+            <p th:text="${#numbers.formatDecimal(pedido.total, 1, 2)} + ' €'"></p>
+        </div>
+        <div>
+            <p class="ficha-etiqueta">Estado</p>
+            <form class="cambiar-estado" method="post" th:action="@{/pedidos/{id}/estado(id=${pedido.id})}">
+                <select name="estado" aria-label="Estado del pedido">
+                    <option th:each="e : ${estados}"
+                            th:value="${e}"
+                            th:text="${e}"
+                            th:selected="${e == pedido.estado}"></option>
+                </select>
+                <button type="submit">Cambiar</button>
+            </form>
+        </div>
+    </section>
+
+    <h2 class="subtitulo" th:text="'Productos (' + ${#lists.size(pedido.productos)} + ')'"></h2>
+    <section class="tarjetas">
+        <article class="tarjeta" th:each="p : ${pedido.productos}">
+            <img class="tarjeta-imagen" th:if="${p.imagenUrl != null and !#strings.isEmpty(p.imagenUrl)}"
+                 th:src="${p.imagenUrl}" th:alt="${p.nombre}">
+            <div class="tarjeta-imagen tarjeta-sin-imagen" th:unless="${p.imagenUrl != null and !#strings.isEmpty(p.imagenUrl)}">Sin imagen</div>
+            <h3 th:text="${p.nombre}"></h3>
+            <p class="tarjeta-categoria" th:text="${p.categoriaNombre}"></p>
+            <p class="tarjeta-talla" th:text="'Talla: ' + ${p.talla ?: '-'}"></p>
+            <p class="tarjeta-color" th:text="'Color: ' + ${p.color}"></p>
+            <p class="tarjeta-precio" th:text="${#numbers.formatDecimal(p.precio, 1, 2)} + ' €'"></p>
+            <p class="tarjeta-stock" th:text="'Stock: ' + ${p.stock}"></p>
+            <p class="tarjeta-estado" th:text="${p.estado}"></p>
+        </article>
+    </section>
+
+    <div class="volver">
+        <a class="boton" th:href="@{/pedidos}">Volver a pedidos</a>
+    </div>
+</main>
+<footer th:replace="~{fragmentos/layout :: footer}"></footer>
+</body>
+</html>

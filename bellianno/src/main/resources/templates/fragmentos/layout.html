@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:fragment="head">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Bellianno</title>
+    <link rel="stylesheet" th:href="@{/css/estilos.css}">
+</head>
+<body>
+<header th:fragment="cabecera" class="cabecera">
+    <nav class="tienda-header">
+        <ul>
+            <li><a th:href="@{/productos}" class="enlaces-navegacion">Productos</a></li>
+            <li><a th:href="@{/productos/nuevo}" class="enlaces-navegacion">Añadir producto</a></li>
+            <li><a th:href="@{/categorias}" class="enlaces-navegacion">Categorías</a></li>
+            <li><a th:href="@{/pedidos}" class="enlaces-navegacion">Pedidos</a></li>
+            <li><a th:href="@{/clientes}" class="enlaces-navegacion">Clientes</a></li>
+        </ul>
+    </nav>
+    <p class="cabecera__marca">BELLIANNO</p>
+</header>
+
+<footer th:fragment="footer">
+    <div class="footer">
+        <div class="copyright">
+            <p>Bellianno</p>
+            <p>Agustin Sarrate</p>
+        </div>
+        <nav class="enlaces-rapidos">
+            <ul>
+                <li><a th:href="@{/productos}" class="enlaces-navegacion">Productos</a></li>
+                <li><a th:href="@{/productos/nuevo}" class="enlaces-navegacion">Añadir producto</a></li>
+                <li><a th:href="@{/categorias}" class="enlaces-navegacion">Categorías</a></li>
+                <li><a th:href="@{/pedidos}" class="enlaces-navegacion">Pedidos</a></li>
+                <li><a th:href="@{/clientes}" class="enlaces-navegacion">Clientes</a></li>
+            </ul>
+        </nav>
+    </div>
+</footer>
+
+</body>
+</html>

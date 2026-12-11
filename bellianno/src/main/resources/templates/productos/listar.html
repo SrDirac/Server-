@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos/layout :: head}">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Title</title>
+</head>
+<body>
+<header th:replace="~{fragmentos/layout :: cabecera}"></header>
+<main>
+    <h1>Productos</h1>
+    <form class="filtros" method="get" th:action="@{/productos}">
+        <input type="text" name="texto" th:value="${texto}" placeholder="Buscar producto..." aria-label="Buscar producto">
+        <select name="categoriaId" aria-label="Categoría">
+            <option value="">Todas</option>
+            <option th:each="c : ${categorias}"
+                    th:value="${c.id}"
+                    th:text="${c.nombre}"
+                    th:selected="${c.id == categoriaId}"></option>
+        </select>
+        <select name="sort" id="ordenar-busqueda" aria-label="Ordenar por">
+            <option value="nombre,asc" th:selected="${param.sort != null and param.sort[0] == 'nombre,asc'}">Nombre A-Z</option>
+            <option value="precio,asc" th:selected="${param.sort != null and param.sort[0] == 'precio,asc'}">Precio: menor a mayor</option>
+            <option value="precio,desc" th:selected="${param.sort != null and param.sort[0] == 'precio,desc'}">Precio: mayor a menor</option>
+            <option value="stock,asc" th:selected="${param.sort != null and param.sort[0] == 'stock,asc'}">Stock: menor a mayor</option>
+        </select>
+        <button type="submit">Buscar</button>
+    </form>
+
+    <section class="tarjetas">
+        <h2 class="no-hay-resultados" th:if="${productos.isEmpty()}" th:text="'No hay resultados'"></h2>
+        <article class="tarjeta" th:each="p : ${productos.content}">
+            <img class="tarjeta-imagen" th:if="${p.imagenUrl != null and !#strings.isEmpty(p.imagenUrl)}"
+                 th:src="${p.imagenUrl}" th:alt="${p.nombre}">
+            <div class="tarjeta-imagen tarjeta-sin-imagen" th:unless="${p.imagenUrl != null and !#strings.isEmpty(p.imagenUrl)}">Sin imagen</div>
+            <h3 th:text="${p.nombre}"></h3>
+            <p class="tarjeta-categoria" th:text="${p.categoriaNombre}"></p>
+            <p class="tarjeta-talla" th:text="'Talla: ' + ${p.talla ?: '-'}"></p>
+            <p class="tarjeta-color" th:text="'Color: ' + ${p.color}"></p>
+            <p class="tarjeta-precio" th:text="${#numbers.formatDecimal(p.precio, 1, 2)} + ' €'"></p>
+            <p class="tarjeta-stock" th:text="'Stock: ' + ${p.stock}"></p>
+            <p class="tarjeta-estado" th:text="${p.estado}"></p>
+            <div class="acciones">
+                <a class="boton" th:href="@{/productos/{id}/editar(id=${p.id})}">Editar</a>
+                <form method="post" th:action="@{/productos/{id}/estado(id=${p.id})}">
+                    <button type="submit" name="estado" value="DISPONIBLE">Disponible</button>
+                    <button type="submit" name="estado" value="AGOTADO">Agotado</button>
+                    <button type="submit" name="estado" value="DESCATALOGADO">Descatalogado</button>
+                </form>
+                <form method="post" th:action="@{/productos/{id}/borrar(id=${p.id})}" onsubmit="return confirm('¿Borrar este producto?')">
+                    <button type="submit">Borrar</button>
+                </form>
+            </div>
+        </article>
+    </section>
+
+    <nav class="paginacion" th:if="${productos.totalPages > 1}">
+        <a class="boton" th:if="${!productos.first}"
+           th:href="@{/productos(page=${productos.number - 1}, texto=${texto}, categoriaId=${categoriaId}, sort=${param.sort})}">Anterior</a>
+        <span th:text="'Página ' + ${productos.number + 1} + ' de ' + ${productos.totalPages}"></span>
+        <a class="boton" th:if="${!productos.last}"
+           th:href="@{/productos(page=${productos.number + 1}, texto=${texto}, categoriaId=${categoriaId}, sort=${param.sort})}">Siguiente</a>
+    </nav>
+</main>
+ </body>
+</html>

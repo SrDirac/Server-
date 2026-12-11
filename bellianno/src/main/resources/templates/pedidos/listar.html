@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos/layout :: head}">
+    <meta charset="UTF-8">
+    <title>pedidos</title>
+</head>
+<body>
+<header th:replace="~{fragmentos/layout :: cabecera}"></header>
+<main>
+    <h1>Pedidos</h1>
+    <form class="filtros" method="get" th:action="@{/pedidos}">
+        <select name="estado" aria-label="Estado">
+            <option value="">Todos los estados</option>
+            <option th:each="e : ${estados}"
+                    th:value="${e}"
+                    th:text="${e}"
+                    th:selected="${e == estado}"></option>
+        </select>
+        <input type="text" name="email" th:value="${email}" placeholder="Email del cliente..." aria-label="Email del cliente">
+        <button type="submit">Buscar</button>
+    </form>
+
+    <table class="tabla" th:unless="${pedidos.isEmpty()}">
+        <thead>
+        <tr>
+            <th>Nº</th>
+            <th>Fecha</th>
+            <th>Cliente</th>
+            <th>Productos</th>
+            <th>Total</th>
+            <th>Estado</th>
+            <th>Acciones</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="p : ${pedidos.content}">
+            <td th:text="${p.id}"></td>
+            <td th:text="${#temporals.format(p.fecha, 'dd/MM/yyyy HH:mm')}"></td>
+            <td><a class="enlace-tabla" th:href="@{/pedidos(email=${p.clienteEmail})}" th:text="${p.clienteNombre}"></a></td>
+            <td th:text="${p.numeroProductos}"></td>
+            <td th:text="${#numbers.formatDecimal(p.total, 1, 2)} + ' €'"></td>
+            <td><span class="estado-pedido" th:text="${p.estado}"></span></td>
+            <td><a class="boton" th:href="@{/pedidos/{id}(id=${p.id})}">Ver</a></td>
+        </tr>
+        </tbody>
+    </table>
+    <p class="no-hay-resultados" th:if="${pedidos.isEmpty()}">No hay pedidos</p>
+
+    <nav class="paginacion" th:if="${pedidos.totalPages > 1}">
+        <a class="boton" th:if="${!pedidos.first}"
+           th:href="@{/pedidos(page=${pedidos.number - 1}, estado=${estado}, email=${email})}">Anterior</a>
+        <span th:text="'Página ' + ${pedidos.number + 1} + ' de ' + ${pedidos.totalPages}"></span>
+        <a class="boton" th:if="${!pedidos.last}"
+           th:href="@{/pedidos(page=${pedidos.number + 1}, estado=${estado}, email=${email})}">Siguiente</a>
+    </nav>
+</main>
+<footer th:replace="~{fragmentos/layout :: footer}"></footer>
+</body>
+</html>

@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos/layout :: head}">    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Title</title>
+</head>
+<body>
+<header th:replace="~{fragmentos/layout :: cabecera}"></header>
+<main class="pagina-error">
+    <h1>Operación no permitida</h1>
+    <p th:text="${mensaje}"></p>
+    <a class="boton" th:href="@{/productos}">Volver a productos</a>
+</main>
+<footer th:replace="~{fragmentos/layout :: footer}"></footer>
+</body>
+</html>

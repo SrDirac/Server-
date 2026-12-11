@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos/layout :: head}">
+    <meta charset="UTF-8">
+    <title>clientes</title>
+</head>
+<body>
+<header th:replace="~{fragmentos/layout :: cabecera}"></header>
+<main>
+    <h1>Clientes</h1>
+    <table class="tabla" th:unless="${clientes.isEmpty()}">
+        <thead>
+        <tr>
+            <th>Nombre</th>
+            <th>Email</th>
+            <th>Teléfono</th>
+            <th>Pedidos</th>
+            <th>Total gastado</th>
+            <th>Acciones</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="c : ${clientes}">
+            <td th:text="${c.nombre}"></td>
+            <td th:text="${c.email}"></td>
+            <td th:text="${c.telefono ?: '-'}"></td>
+            <td th:text="${c.numeroPedidos}"></td>
+            <td th:text="${#numbers.formatDecimal(c.totalGastado ?: 0, 1, 2)} + ' €'"></td>
+            <td><a class="boton" th:if="${c.numeroPedidos > 0}" th:href="@{/pedidos(email=${c.email})}">Ver pedidos</a></td>
+        </tr>
+        </tbody>
+    </table>
+    <p class="no-hay-resultados" th:if="${clientes.isEmpty()}">No hay clientes</p>
+</main>
+<footer th:replace="~{fragmentos/layout :: footer}"></footer>
+</body>
+</html>

@@ -1,0 +1,936 @@
+/* ==========================================================
+   BELLIANNO · Panel de administración
+   Basado en la portada (blanco y negro): portada con foto,
+   menú en "pills", tarjetas grises con etiqueta blanca.
+   ========================================================== */
+
+/* ---------- Colores y medidas ---------- */
+:root {
+    --bn-negro: #0A0A0A;
+    --bn-blanco: #FFFFFF;
+    --bn-blanco-92: rgba(255, 255, 255, 0.92);
+    --bn-blanco-hover: rgba(255, 255, 255, 0.16);
+    --bn-gris-tarjeta: #F3F3F3;
+    --bn-gris-borde: #D4D4D4;
+    --bn-gris-texto: #6B6B6B;
+    --bn-rojo: #B3261E;
+    --bn-sombra-tarjeta: 0 14px 34px rgba(0, 0, 0, 0.14);
+
+    /* Fuente del sistema: es la que se ve en las capturas de la portada */
+    --bn-fuente: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+    --bn-radio-grande: 36px;
+    --bn-radio-tarjeta: 28px;
+    --bn-radio-etiqueta: 22px;
+    --bn-radio-campo: 18px;
+    --bn-radio-pill: 999px;
+    --bn-margen: 14px;
+}
+
+/* ---------- Base ---------- */
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    padding: var(--bn-margen);
+    background: var(--bn-blanco);
+    color: var(--bn-negro);
+    font-family: var(--bn-fuente);
+    overflow-x: hidden;
+}
+
+a {
+    color: inherit;
+    text-decoration: none;
+}
+
+button,
+input,
+select,
+textarea {
+    font-family: var(--bn-fuente);
+}
+
+button {
+    cursor: pointer;
+}
+
+/* ---------- Estructura: menú lateral fijo + contenido ----------
+   El <header> (fragmento "cabecera") se coloca en una columna a la
+   izquierda y <main> y <footer> en la columna de la derecha.
+   Todo con CSS Grid sobre el <body>: el HTML no cambia. */
+body {
+    display: grid;
+    grid-template-columns: 220px minmax(0, 1fr);
+    column-gap: var(--bn-margen);
+    align-items: start;
+}
+
+main,
+.footer {
+    grid-column: 2;
+}
+
+main {
+    width: 100%;
+    max-width: 1340px;
+    margin: 0 auto;
+    padding: 18px 20px 8px;
+}
+
+main h1 {
+    margin: 0 0 22px;
+    font: 800 clamp(34px, 4.2vw, 56px)/1 var(--bn-fuente);
+    letter-spacing: -0.02em;
+}
+
+/* ==========================================================
+   MENÚ LATERAL (fragmento "cabecera")
+   ========================================================== */
+.cabecera {
+    grid-column: 1;
+    grid-row: 1 / span 2;
+    position: sticky;
+    top: var(--bn-margen);
+    height: calc(100vh - 2 * var(--bn-margen));
+    display: flex;
+    flex-direction: column;
+    padding: 30px 16px 16px;
+    border-radius: var(--bn-radio-grande);
+    overflow: hidden;
+    isolation: isolate;          /* la foto (::before) queda detrás del menú */
+    background: var(--bn-negro);
+    color: var(--bn-blanco);
+}
+
+/* Foto de la portada muy difuminada, apareciendo solo en la parte de abajo */
+.cabecera::before {
+    content: "";
+    position: absolute;
+    inset: -40px;                /* más grande que la barra para que el desenfoque no deje bordes */
+    z-index: -1;
+    background: url('/img/portada.webp') 45% 100% / cover no-repeat;
+    filter: blur(22px) saturate(0.85);
+    opacity: 0.6;
+    -webkit-mask-image: linear-gradient(transparent 30%, #000 100%);
+    mask-image: linear-gradient(transparent 30%, #000 100%);
+}
+
+/* Etiqueta "Panel de administración" abajo del todo (solo CSS) */
+.cabecera::after {
+    content: "Panel de administración";
+    margin-top: auto;
+    height: 44px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: var(--bn-radio-pill);
+    background: var(--bn-blanco-92);
+    color: var(--bn-negro);
+    font: 600 14px/1 var(--bn-fuente);
+}
+
+.cabecera__marca {
+    order: -1;                   /* la marca va arriba aunque en el HTML esté después del menú */
+    margin: 0 0 30px 12px;
+    font: 900 32px/1 var(--bn-fuente);
+    letter-spacing: -0.02em;
+}
+
+.tienda-header ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    font: 600 16px/20px var(--bn-fuente);
+}
+
+.enlaces-navegacion {
+    display: block;
+    padding: 12px 18px;
+    border-radius: var(--bn-radio-pill);
+    white-space: nowrap;
+}
+
+.enlaces-navegacion {
+    color: var(--bn-blanco);
+}
+
+.enlaces-navegacion:hover {
+    background-color: var(--bn-blanco-hover);
+}
+
+/* ==========================================================
+   FILTROS (listado de productos)
+   ========================================================== */
+.filtros {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 26px;
+}
+
+.filtros input,
+.filtros select {
+    height: 48px;
+    padding: 0 20px;
+    border: 1.5px solid var(--bn-gris-borde);
+    border-radius: var(--bn-radio-pill);
+    background: var(--bn-blanco);
+    color: var(--bn-negro);
+    font: 600 15px/1 var(--bn-fuente);
+}
+
+.filtros input {
+    flex: 1 1 240px;
+}
+
+.filtros input:hover,
+.filtros select:hover,
+.filtros input:focus,
+.filtros select:focus {
+    border-color: var(--bn-negro);
+    outline: none;
+}
+
+/* ==========================================================
+   BOTONES
+   ========================================================== */
+button[type="submit"],
+.boton {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 48px;
+    padding: 0 22px;
+    border: 1.5px solid var(--bn-negro);
+    border-radius: var(--bn-radio-pill);
+    background: var(--bn-negro);
+    color: var(--bn-blanco);
+    font: 600 15px/1 var(--bn-fuente);
+    white-space: nowrap;
+}
+
+button[type="submit"]:hover,
+.boton:hover {
+    background: #2A2A2A;
+}
+
+/* ==========================================================
+   TARJETAS DE PRODUCTO
+   La tarjeta es una rejilla: foto arriba y debajo una "etiqueta"
+   blanca (dibujada con ::before) con nombre y precio en la misma
+   línea, como en la portada.
+   ========================================================== */
+.tarjetas {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--bn-margen);
+}
+
+.tarjeta {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-content: start;
+    padding: 8px;
+    border-radius: var(--bn-radio-tarjeta);
+    background: var(--bn-gris-tarjeta);
+    box-shadow: var(--bn-sombra-tarjeta);
+    transition: transform 0.25s;
+}
+
+.tarjeta:hover {
+    transform: translateY(-4px);
+}
+
+/* Foto: mismo ancho y mismas esquinas que la etiqueta blanca de abajo
+   (el margen lateral y el superior son el padding de la tarjeta, 8px).
+   Las fotos ya son cuadradas con la prenda centrada y fondo de sobra,
+   así que cover no recorta la prenda. */
+.tarjeta-imagen {
+    grid-column: 1 / -1;
+    grid-row: 1;
+    display: block;
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    border-radius: var(--bn-radio-etiqueta);
+    object-fit: cover;
+    object-position: center;
+}
+
+.tarjeta-sin-imagen {
+    border-radius: var(--bn-radio-etiqueta);
+    background: #E4E1DC;
+    display: grid;
+    place-items: center;
+    color: var(--bn-gris-texto);
+    font: 600 14px/1 var(--bn-fuente);
+}
+
+/* Etiqueta blanca detrás de los textos (filas 2 a 5) */
+.tarjeta::before {
+    content: "";
+    grid-column: 1 / -1;
+    grid-row: 2 / 6;
+    margin-top: 8px;
+    border-radius: var(--bn-radio-etiqueta);
+    background: var(--bn-blanco);
+}
+
+.tarjeta h3,
+.tarjeta p {
+    position: relative;
+    z-index: 1;
+    margin: 0;
+    min-width: 0;
+}
+
+.tarjeta h3 {
+    grid-column: 1;
+    grid-row: 2;
+    padding: 22px 8px 0 16px;
+    font: 600 15px/19px var(--bn-fuente);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.tarjeta .tarjeta-precio {
+    grid-column: 2;
+    grid-row: 2;
+    padding: 22px 16px 0 0;
+    font: 700 15px/19px var(--bn-fuente);
+    text-align: right;
+}
+
+.tarjeta .tarjeta-categoria {
+    grid-column: 1 / -1;
+    grid-row: 3;
+    padding: 2px 16px 8px;
+    font: 600 11px/15px var(--bn-fuente);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--bn-gris-texto);
+}
+
+.tarjeta .tarjeta-talla,
+.tarjeta .tarjeta-stock {
+    grid-column: 1;
+    padding-left: 16px;
+}
+
+.tarjeta .tarjeta-color,
+.tarjeta .tarjeta-estado {
+    grid-column: 2;
+    padding-right: 16px;
+    text-align: right;
+}
+
+.tarjeta .tarjeta-talla,
+.tarjeta .tarjeta-color {
+    grid-row: 4;
+}
+
+.tarjeta .tarjeta-stock,
+.tarjeta .tarjeta-estado {
+    grid-row: 5;
+    padding-top: 4px;
+    padding-bottom: 14px;
+}
+
+.tarjeta .tarjeta-talla,
+.tarjeta .tarjeta-color,
+.tarjeta .tarjeta-stock {
+    font: 500 13px/18px var(--bn-fuente);
+    color: var(--bn-gris-texto);
+}
+
+/* Estado: chip negro pequeño */
+.tarjeta .tarjeta-estado {
+    align-self: start;
+    justify-self: end;
+    margin-right: 14px;
+    margin-top: 2px;
+    margin-bottom: 12px;
+    padding: 4px 10px;
+    border-radius: var(--bn-radio-pill);
+    background: var(--bn-negro);
+    color: var(--bn-blanco);
+    font: 700 10px/14px var(--bn-fuente);
+    letter-spacing: 0.04em;
+}
+
+/* Acciones: rejilla de 12 columnas.
+   Fila 1: los 3 cambios de estado, con más ancho para "Descatalogado".
+   Fila 2: Editar y Borrar a partes iguales. */
+.tarjeta .acciones {
+    grid-column: 1 / -1;
+    grid-row: 6;
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: 5px;
+    margin-top: 8px;
+}
+
+.tarjeta .acciones form {
+    display: contents;
+}
+
+.tarjeta .acciones .boton,
+.tarjeta .acciones button {
+    height: 34px;
+    min-width: 0;
+    padding: 0 4px;
+    font-size: 11px;
+    letter-spacing: -0.01em;
+}
+
+.tarjeta .acciones button[name="estado"] {
+    grid-row: 1;
+    grid-column: span 4;
+    background: var(--bn-blanco);
+    color: var(--bn-negro);
+    border-color: var(--bn-gris-borde);
+}
+
+.tarjeta .acciones button[name="estado"]:hover {
+    border-color: var(--bn-negro);
+}
+
+.tarjeta .acciones button[value="AGOTADO"] {
+    grid-column: span 3;
+}
+
+.tarjeta .acciones button[value="DESCATALOGADO"] {
+    grid-column: span 5;
+}
+
+.tarjeta .acciones .boton,
+.tarjeta .acciones form[action$="/borrar"] button {
+    grid-row: 2;
+    grid-column: span 6;
+}
+
+/* Borrar en rojo para no confundirlo */
+form[action$="/borrar"] button {
+    background: var(--bn-blanco);
+    color: var(--bn-rojo);
+    border-color: var(--bn-rojo);
+}
+
+form[action$="/borrar"] button:hover {
+    background: var(--bn-rojo);
+    color: var(--bn-blanco);
+}
+
+.no-hay-resultados {
+    grid-column: 1 / -1;
+    padding: 48px 0;
+    text-align: center;
+    font: 600 20px/1.3 var(--bn-fuente);
+    color: var(--bn-gris-texto);
+}
+
+/* ==========================================================
+   PAGINACIÓN
+   ========================================================== */
+.paginacion {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    margin-top: 34px;
+    font: 600 15px/1 var(--bn-fuente);
+}
+
+/* ==========================================================
+   FORMULARIOS (producto y categoría)
+   ========================================================== */
+.formulario {
+    max-width: 640px;
+    margin: 0 auto 40px;   /* auto a los lados = centrado */
+    padding: 32px;
+    border-radius: var(--bn-radio-tarjeta);
+    background: var(--bn-gris-tarjeta);
+}
+
+/* El título que va justo encima de un formulario también se centra */
+main h1:has(+ .formulario) {
+    text-align: center;
+}
+
+.campo {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-bottom: 18px;
+}
+
+/* Si hay dos campos en el mismo bloque, separa el segundo */
+.campo input + label,
+.campo span + label {
+    margin-top: 12px;
+}
+
+.campo label {
+    font: 600 14px/20px var(--bn-fuente);
+}
+
+.campo input,
+.campo select,
+.campo textarea {
+    width: 100%;
+    min-height: 48px;
+    padding: 12px 18px;
+    border: 1.5px solid var(--bn-gris-borde);
+    border-radius: var(--bn-radio-campo);
+    background: var(--bn-blanco);
+    color: var(--bn-negro);
+    font: 500 15px/1.4 var(--bn-fuente);
+}
+
+.campo textarea {
+    min-height: 110px;
+    resize: vertical;
+}
+
+.campo input:focus,
+.campo select:focus,
+.campo textarea:focus {
+    border-color: var(--bn-negro);
+    outline: none;
+}
+
+.error {
+    color: var(--bn-rojo);
+    font: 500 13px/18px var(--bn-fuente);
+}
+
+.formulario .acciones {
+    display: flex;
+    gap: 8px;
+    margin-top: 8px;
+}
+
+/* Cancelar: pill blanco con borde */
+.formulario .acciones .boton {
+    background: var(--bn-blanco);
+    color: var(--bn-negro);
+}
+
+/* ==========================================================
+   TABLA (categorías)
+   ========================================================== */
+.tabla {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    border-radius: var(--bn-radio-tarjeta);
+    overflow: hidden;
+    background: var(--bn-gris-tarjeta);
+    font: 500 15px/1.4 var(--bn-fuente);
+}
+
+.tabla th,
+.tabla td {
+    padding: 14px 20px;
+    text-align: left;
+    vertical-align: middle;
+}
+
+.tabla thead th {
+    background: var(--bn-negro);
+    color: var(--bn-blanco);
+    font-weight: 600;
+}
+
+.tabla tbody tr + tr td {
+    border-top: 1px solid var(--bn-gris-borde);
+}
+
+.tabla button {
+    height: 36px;
+    padding: 0 14px;
+    font-size: 13px;
+}
+
+/* ==========================================================
+   PÁGINAS DE ERROR
+   ========================================================== */
+.pagina-error {
+    margin-top: 14px;
+    border-radius: var(--bn-radio-grande);
+    background: var(--bn-negro);
+    color: var(--bn-blanco);
+    padding: 64px 56px;
+    text-align: center;
+}
+
+.pagina-error h1 {
+    font-size: clamp(40px, 5.4vw, 78px);
+    font-weight: 900;
+}
+
+.pagina-error p {
+    max-width: 560px;
+    margin: 0 auto 28px;
+    font: 500 18px/28px var(--bn-fuente);
+}
+
+/* En fondo negro el botón se invierte */
+.pagina-error .boton {
+    background: var(--bn-blanco);
+    color: var(--bn-negro);
+    border-color: var(--bn-blanco);
+}
+
+/* ==========================================================
+   PIE (fragmento "footer")
+   ========================================================== */
+.footer {
+    max-width: 1340px;
+    margin: 28px auto 0;
+    padding: 22px 28px 8px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 12px;
+    font: 500 14px/20px var(--bn-fuente);
+}
+
+.footer p {
+    margin: 0;
+}
+
+.footer ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 24px;
+}
+
+.footer .enlaces-navegacion {
+    padding: 0;
+    color: var(--bn-negro);
+}
+
+.footer .enlaces-navegacion:hover {
+    background: none;
+    text-decoration: underline;
+}
+
+/* ---------- Accesibilidad ---------- */
+a:focus-visible,
+button:focus-visible {
+    outline: 2px solid var(--bn-negro);
+    outline-offset: 3px;
+}
+
+.cabecera a:focus-visible {
+    outline-color: var(--bn-blanco);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .tarjeta {
+        transition: none;
+    }
+}
+
+/* ==========================================================
+   TABLET
+   ========================================================== */
+@media (max-width: 1240px) {
+    .tarjetas {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 1000px) {
+    .tarjetas {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+/* ==========================================================
+   MÓVIL
+   ========================================================== */
+@media (max-width: 760px) {
+    /* En móvil el menú lateral pasa a ser una barra arriba */
+    body {
+        display: block;
+        padding: 10px;
+    }
+
+    main {
+        padding: 24px 4px 8px;
+    }
+
+    .cabecera {
+        position: relative;      /* la foto difuminada (::before) se queda dentro de la barra */
+        height: auto;
+        border-radius: 28px;
+        padding: 18px 12px 12px;
+    }
+
+    .cabecera::after {
+        display: none;
+    }
+
+    .cabecera__marca {
+        margin: 0 0 14px 8px;
+        font-size: 28px;
+    }
+
+    /* El menú se desliza en horizontal en lugar de saltar de línea */
+    .tienda-header ul {
+        flex-direction: row;
+        overflow-x: auto;
+        scrollbar-width: none;
+        font-size: 15px;
+    }
+
+    .tienda-header ul::-webkit-scrollbar {
+        display: none;
+    }
+
+    .enlaces-navegacion {
+        flex: 0 0 auto;
+    }
+
+    .filtros input,
+    .filtros select,
+    .filtros button {
+        flex: 1 1 100%;
+        height: 44px;
+    }
+
+    .tarjetas {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+    }
+
+    /* En móvil la etiqueta se apila: un dato por línea */
+    .tarjeta {
+        grid-template-columns: minmax(0, 1fr);
+        border-radius: 24px;
+        padding: 6px;
+    }
+
+    .tarjeta::before {
+        grid-row: 2 / 9;
+        margin-top: 6px;
+        border-radius: 18px;
+    }
+
+    .tarjeta h3,
+    .tarjeta p,
+    .tarjeta .tarjeta-precio,
+    .tarjeta .tarjeta-talla,
+    .tarjeta .tarjeta-color,
+    .tarjeta .tarjeta-stock,
+    .tarjeta .tarjeta-estado {
+        grid-column: 1;
+        padding: 0 12px;
+        text-align: left;
+    }
+
+    .tarjeta h3 {
+        grid-row: 2;
+        padding-top: 16px;
+        font-size: 13px;
+        line-height: 17px;
+        white-space: normal;
+    }
+
+    .tarjeta .tarjeta-precio {
+        grid-row: 3;
+        padding: 2px 12px 0;
+        font-size: 14px;
+    }
+
+    .tarjeta .tarjeta-categoria {
+        grid-row: 4;
+        padding: 2px 12px 6px;
+        font-size: 10px;
+    }
+
+    .tarjeta .tarjeta-talla {
+        grid-row: 5;
+    }
+
+    .tarjeta .tarjeta-color {
+        grid-row: 6;
+    }
+
+    .tarjeta .tarjeta-stock {
+        grid-row: 7;
+        padding: 0 12px;
+    }
+
+    .tarjeta .tarjeta-talla,
+    .tarjeta .tarjeta-color,
+    .tarjeta .tarjeta-stock {
+        font-size: 12px;
+        line-height: 17px;
+    }
+
+    .tarjeta .tarjeta-estado {
+        grid-row: 8;
+        justify-self: start;
+        margin: 6px 0 12px 12px;
+        padding: 4px 10px;
+    }
+
+    /* Acciones en móvil: Disponible | Agotado, Descatalogado entero, Editar | Borrar */
+    .tarjeta .acciones {
+        grid-row: 9;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .tarjeta .acciones button[value="DISPONIBLE"] {
+        grid-row: 1;
+        grid-column: 1;
+    }
+
+    .tarjeta .acciones button[value="AGOTADO"] {
+        grid-row: 1;
+        grid-column: 2;
+    }
+
+    .tarjeta .acciones button[value="DESCATALOGADO"] {
+        grid-row: 2;
+        grid-column: 1 / -1;
+    }
+
+    .tarjeta .acciones .boton {
+        grid-row: 3;
+        grid-column: 1;
+    }
+
+    .tarjeta .acciones form[action$="/borrar"] button {
+        grid-row: 3;
+        grid-column: 2;
+    }
+
+    .tarjeta .acciones .boton,
+    .tarjeta .acciones button {
+        height: 32px;
+        font-size: 12px;
+    }
+
+    .formulario {
+        padding: 20px;
+    }
+
+    .pagina-error {
+        padding: 32px 24px;
+    }
+
+    .tabla {
+        display: block;
+        overflow-x: auto;
+    }
+
+    .footer {
+        padding: 18px 20px 24px;
+    }
+}
+
+/* ==========================================================
+   PEDIDOS Y CLIENTES
+   ========================================================== */
+.tabla .boton {
+    height: 36px;
+    padding: 0 16px;
+    font-size: 13px;
+}
+
+.enlace-tabla {
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+.estado-pedido {
+    display: inline-block;
+    padding: 4px 10px;
+    border-radius: var(--bn-radio-pill);
+    background: var(--bn-negro);
+    color: var(--bn-blanco);
+    font: 700 11px/14px var(--bn-fuente);
+    letter-spacing: 0.04em;
+}
+
+.ficha-pedido {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--bn-margen);
+    margin-bottom: 32px;
+    padding: 24px 28px;
+    border-radius: var(--bn-radio-tarjeta);
+    background: var(--bn-gris-tarjeta);
+}
+
+.ficha-pedido p {
+    margin: 0;
+    font: 600 17px/24px var(--bn-fuente);
+}
+
+.ficha-pedido .ficha-etiqueta {
+    margin-bottom: 6px;
+    font: 600 11px/15px var(--bn-fuente);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--bn-gris-texto);
+}
+
+.ficha-pedido .ficha-secundario {
+    font: 500 14px/20px var(--bn-fuente);
+    color: var(--bn-gris-texto);
+}
+
+.cambiar-estado {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.cambiar-estado select {
+    height: 40px;
+    padding: 0 14px;
+    border: 1.5px solid var(--bn-gris-borde);
+    border-radius: var(--bn-radio-pill);
+    background: var(--bn-blanco);
+    font: 600 14px/1 var(--bn-fuente);
+}
+
+.cambiar-estado button {
+    height: 40px;
+    padding: 0 16px;
+    font-size: 14px;
+}
+
+.subtitulo {
+    margin: 0 0 18px;
+    font: 800 28px/1.1 var(--bn-fuente);
+    letter-spacing: -0.01em;
+}
+
+.volver {
+    margin-top: 32px;
+}
+
+@media (max-width: 1000px) {
+    .ficha-pedido {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
